@@ -138,6 +138,15 @@
         if (typeof t === "number") return t < 1e12 ? t * 1000 : t;
         return Date.parse(t);
       }
+      // The hosted reader reports resolved durations as "1d 2h 3m 4s".
+      function seconds(raw) {
+        if (typeof raw === "number" || (typeof raw === "string" && /^\d+$/.test(raw)))
+          return Number(raw);
+        if (typeof raw !== "string" || !/^(?:\d+[wdhms]\s*)+$/.test(raw)) throw Error();
+        const factor = {w:604800, d:86400, h:3600, m:60, s:1};
+        return raw.match(/\d+[wdhms]/g).reduce((total, part) =>
+          total + Number(part.slice(0, -1)) * factor[part.slice(-1)], 0);
+      }
       let count = 0;
       for (const incident of rows.slice(0, 50)) {
         const from = parse(incident.startedAt ?? incident.started_at ?? incident.startTime ??
@@ -145,9 +154,12 @@
                            incident.startDate ?? incident.started ?? incident.start);
         const until = incident.resolvedAt ?? incident.resolved_at ?? incident.endTime ??
                       incident.end_time ?? incident.endedAt ?? incident.endDate ?? incident.end;
-        const to = until ? parse(until) : (incident.duration != null && incident.duration > 0
-                         ? from + incident.duration * 1000 : Infinity);
-        if (!Number.isFinite(from) || Number.isNaN(to)) throw Error();
+        const active = /^(open|ongoing|active)$/i.test(incident.status || "");
+        let to = Infinity;
+        if (until != null) to = parse(until);
+        else if (!active && incident.duration != null) to = from + seconds(incident.duration) * 1000;
+        else if (/^resolved$/i.test(incident.status || "")) throw Error();
+        if (!Number.isFinite(from) || Number.isNaN(to) || to < from) throw Error();
         if (from <= end && to >= start) count++;
       }
       checks.uptime = {status: count ? "attention" : "unknown", overlapping: count,

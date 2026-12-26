@@ -32,6 +32,7 @@ function run(input, override = () => undefined) {
       assert.equal(args.timeRange, new Date(Date.parse(end)-60*60000).toISOString()+"/"+end);
       assert.equal(args.limit, 50);
       return ok({incidents:[
+        {startedAt:new Date(Date.parse(end)-10*86400000).toISOString(), status:"Resolved",duration:"4d 4h 37m 47s"},
         {startedAt:new Date(Date.parse(end) - 15*60000).toISOString(),url:"sensitive"},
         {startedAt:new Date(Date.parse(end) + 15*60000).toISOString()},
       ]});

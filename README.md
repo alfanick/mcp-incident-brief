@@ -138,3 +138,9 @@ exercise the MCP HTTP handshake against a disposable loopback server.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Releases
+
+The [deployment guide](DEPLOY.md) covers GitHub Actions releases, signature
+verification, optional six-hour updates and rollback. Pull requests and tags
+run the locked test suite, type checks, dependency audit, secret scan and CodeQL.
