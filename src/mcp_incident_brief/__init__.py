@@ -1,0 +1,1 @@
+"""Incident summaries via MCPProxy."""
